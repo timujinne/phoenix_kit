@@ -397,9 +397,11 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
     |> assign(:key_counts, Enum.frequencies_by(keys, & &1.user_uuid))
   end
 
-  # Only this module's key changes; keys of modules that are not installed stay listed.
+  # Only this module's key changes; keys of modules that are not installed stay listed. The
+  # list is read from the database, not the settings cache: another node may have changed it
+  # and not yet dropped its cached copy, and writing that stale copy back would undo it.
   defp set_module_api(socket, key, on?) do
-    with {:ok, listed} <- Config.fetch_disabled_modules(),
+    with {:ok, listed} <- Config.fetch_disabled_modules_uncached(),
          wanted = if(on?, do: List.delete(listed, key), else: Enum.uniq(listed ++ [key])),
          {:ok, _setting} <- write_disabled_modules(socket, listed, wanted) do
       socket |> assign_state() |> put_flash(:info, gettext("The module's API setting was saved."))

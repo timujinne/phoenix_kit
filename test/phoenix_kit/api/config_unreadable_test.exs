@@ -20,6 +20,7 @@ defmodule PhoenixKit.API.ConfigUnreadableTest do
       case Process.get(:modules_read) do
         :exit -> exit(:database_unavailable)
         :raise -> raise DBConnection.ConnectionError, message: "database unavailable"
+        {:value, value} -> %PhoenixKit.Settings.Setting{value: value}
         _ -> nil
       end
     end
@@ -103,5 +104,33 @@ defmodule PhoenixKit.API.ConfigUnreadableTest do
 
     assert Config.fetch_disabled_modules() == {:ok, []}
     assert {:ok, _tool} = Registry.find("system.get_identity", :admin)
+  end
+
+  describe "fetch_disabled_modules_uncached/0" do
+    test "reads the database even when the cache holds another list" do
+      PhoenixKit.Cache.put(:settings, "api_disabled_modules", "stale_module")
+      Process.put(:modules_read, {:value, "fresh_module\nother"})
+
+      assert Config.fetch_disabled_modules() == {:ok, ["stale_module"]}
+      assert Config.fetch_disabled_modules_uncached() == {:ok, ["fresh_module", "other"]}
+    end
+
+    test "a missing row is an empty list, whatever the cache holds" do
+      PhoenixKit.Cache.put(:settings, "api_disabled_modules", "stale_module")
+
+      assert Config.fetch_disabled_modules_uncached() == {:ok, []}
+      assert Config.fetch_disabled_modules() == {:ok, ["stale_module"]}
+    end
+
+    @tag capture_log: true
+    test "a read that raises or exits is unreadable, never an empty list" do
+      PhoenixKit.Cache.put(:settings, "api_disabled_modules", "")
+
+      Process.put(:modules_read, :raise)
+      assert Config.fetch_disabled_modules_uncached() == :unreadable
+
+      Process.put(:modules_read, :exit)
+      assert Config.fetch_disabled_modules_uncached() == :unreadable
+    end
   end
 end

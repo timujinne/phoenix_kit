@@ -78,6 +78,13 @@ defmodule PhoenixKit.API.MCP.NamesTest do
       put_setting("api_disabled_tools", "testkit.read_items")
       assert Names.resolve("testkit_read_items", :admin) == "testkit_read_items"
     end
+
+    test "a module switched off in api_disabled_modules is unknown: the name comes back as typed" do
+      put_setting("api_disabled_modules", "api_test_tools")
+      assert Names.resolve("testkit_read_items", :admin) == "testkit_read_items"
+      assert Names.resolve("testkit_public_echo", :public) == "testkit_public_echo"
+      assert Names.resolve("system_get_identity", :admin) == "system.get_identity"
+    end
   end
 
   describe "dedupe/1" do

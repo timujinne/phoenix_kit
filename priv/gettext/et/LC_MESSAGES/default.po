@@ -20295,8 +20295,8 @@ msgstr "Ulatused salvestati."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Need ulatused on mitteaktiivsed, sest omanik ei saa neid enam kasutada. Need jäävad salvestamisel võtme külge alles."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Need ulatused on mitteaktiivsed, sest omanik ei saa neid enam kasutada või nende mooduli API on välja lülitatud. Need jäävad salvestamisel võtme külge alles."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20610,11 +20610,6 @@ msgstr "Moodul keelatud"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "Mooduli API seade salvestati."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API sees"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

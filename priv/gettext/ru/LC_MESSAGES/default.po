@@ -20362,8 +20362,8 @@ msgstr "Области доступа сохранены."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Эти области доступа неактивны, потому что владелец больше не может их использовать. При сохранении они остаются у ключа."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Эти области доступа неактивны, потому что владелец больше не может их использовать или API их модуля выключен. При сохранении они остаются у ключа."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20656,12 +20656,12 @@ msgstr "Мы переделываем работу глубокого увели
 #: lib/phoenix_kit_web/live/settings/api.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Each module below offers tools to the API. Switch a module off and all its tools answer as if they did not exist, for every key. Modules are on until you switch them off."
-msgstr "Каждый модуль ниже предоставляет API инструменты. Если выключить модуль, все его инструменты отвечают так, будто их нет, для любого ключа. Модули включены, пока вы их не выключите."
+msgstr "Каждый модуль ниже предоставляет инструменты для API. Если выключить модуль, все его инструменты отвечают так, будто их нет, для любого ключа. Модули включены, пока вы их не выключите."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "No installed module offers tools to the API."
-msgstr "Ни один установленный модуль не предоставляет API инструменты."
+msgstr "Ни один установленный модуль не предоставляет инструменты для API."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:39
 #, elixir-autogen, elixir-format
@@ -20677,11 +20677,6 @@ msgstr "Модуль отключён"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "Настройка API модуля сохранена."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API включён"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

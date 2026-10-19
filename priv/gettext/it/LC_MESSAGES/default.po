@@ -20286,8 +20286,8 @@ msgstr "Gli ambiti sono stati salvati."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Questi ambiti sono inattivi perché il proprietario non può più usarli. Restano sulla chiave al salvataggio."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Questi ambiti sono inattivi perché il proprietario non può più usarli o perché l'API del loro modulo è disattivata. Restano sulla chiave al salvataggio."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20601,11 +20601,6 @@ msgstr "Modulo disattivato"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "L'impostazione dell'API del modulo è stata salvata."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API attiva"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

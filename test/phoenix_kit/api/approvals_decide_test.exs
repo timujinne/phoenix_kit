@@ -365,6 +365,18 @@ defmodule PhoenixKit.API.ApprovalsDecideTest do
       assert_nothing_written(row)
     end
 
+    test "a module switched off in api_disabled_modules: failed with not_found", %{
+      agent: agent,
+      owner_scope: scope
+    } do
+      row = pending!(agent)
+      :ok = ApiHarness.put_setting("api_disabled_modules", "api_flow_tools")
+
+      assert {:ok, %{status: "failed"}} = Approvals.approve(row.uuid, scope)
+      assert error_code(row) == "not_found"
+      assert_nothing_written(row)
+    end
+
     test "an input that no longer passes the schema: failed with validation_failed", %{
       agent: agent,
       owner_scope: scope

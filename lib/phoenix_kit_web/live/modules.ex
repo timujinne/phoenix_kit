@@ -58,7 +58,7 @@ defmodule PhoenixKitWeb.Live.Modules do
       |> assign(:module_configs, module_configs)
       |> assign(:external_modules, external_modules)
       |> assign(:dep_warnings, dep_warnings)
-      |> assign(:api_modules, api_modules())
+      |> assign(:api_off_modules, api_off_modules())
       |> assign(:not_installed_packages, not_installed)
       |> assign(:catalog_status, catalog_status)
       |> assign(:hex_browse_url, PhoenixKit.KnownPackages.browse_url())
@@ -68,10 +68,11 @@ defmodule PhoenixKitWeb.Live.Modules do
     {:ok, socket}
   end
 
-  # Module key -> whether its API is switched on, for the modules that declare API tools.
-  defp api_modules do
+  # Keys of the modules that declare API tools and have their API switched off. Only this
+  # state is marked: an "on" badge would also show on installs where both API sides are off.
+  defp api_off_modules do
     disabled = APIConfig.disabled_modules()
-    Map.new(ModuleRegistry.api_modules(), &{&1.key, &1.key not in disabled})
+    for %{key: key} <- ModuleRegistry.api_modules(), key in disabled, do: key
   end
 
   # ============================================================================

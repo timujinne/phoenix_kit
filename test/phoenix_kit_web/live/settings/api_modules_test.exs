@@ -15,6 +15,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiModulesTest do
   alias PhoenixKit.API.KeyTestSupport
   alias PhoenixKit.API.Registry
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.Setting
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Permissions
@@ -25,6 +26,44 @@ defmodule PhoenixKitWeb.Live.Settings.ApiModulesTest do
   @path Routes.path("/admin/settings/api")
   @row "#api-module-row-apikeytest"
   @switch "#api-module-switch-apikeytest"
+
+  # The test repo, except that the read or the write of `api_disabled_modules` can be made to
+  # fail on demand (`:persistent_term` key `{FlakyRepo, :mode}`: `:read_fails`, `:write_fails`).
+  defmodule FlakyRepo do
+    @moduledoc false
+    @real PhoenixKit.Test.Repo
+    @key "api_disabled_modules"
+    @wrapped [get_by: 2, get_by: 3, insert: 1, insert: 2, update: 1, update: 2]
+
+    for {name, arity} <- @real.__info__(:functions), {name, arity} not in @wrapped do
+      args = Macro.generate_arguments(arity, __MODULE__)
+
+      def unquote(name)(unquote_splicing(args)),
+        do: apply(@real, unquote(name), [unquote_splicing(args)])
+    end
+
+    def get_by(schema, clauses, opts \\ []) do
+      if mode() == :read_fails and clauses == [key: @key],
+        do: raise(DBConnection.ConnectionError, message: "database unavailable")
+
+      @real.get_by(schema, clauses, opts)
+    end
+
+    def insert(changeset, opts \\ []), do: write(:insert, changeset, opts)
+    def update(changeset, opts \\ []), do: write(:update, changeset, opts)
+
+    defp write(fun, %Ecto.Changeset{} = changeset, opts) do
+      if mode() == :write_fails and Ecto.Changeset.get_field(changeset, :key) == @key do
+        {:error, Ecto.Changeset.add_error(changeset, :value, "write failed")}
+      else
+        apply(@real, fun, [changeset, opts])
+      end
+    end
+
+    defp write(fun, other, opts), do: apply(@real, fun, [other, opts])
+
+    defp mode, do: :persistent_term.get({__MODULE__, :mode}, nil)
+  end
 
   setup %{conn: conn} do
     KeyTestSupport.register_fake_module!()
@@ -37,6 +76,29 @@ defmodule PhoenixKitWeb.Live.Settings.ApiModulesTest do
   end
 
   defp tool_names, do: Enum.map(Registry.all_tools(), & &1.name)
+
+  # Swaps the repo for the flaky one until `repair!/0` or the end of the test. Other settings
+  # reads (the registry's) treat a repo that is not a running process as unavailable, so
+  # a test looks at the registry only after repairing it.
+  defp break!(mode) do
+    :persistent_term.put({FlakyRepo, :previous}, Application.get_env(:phoenix_kit, :repo))
+    :persistent_term.put({FlakyRepo, :mode}, mode)
+    Application.put_env(:phoenix_kit, :repo, FlakyRepo)
+    on_exit(&repair!/0)
+  end
+
+  defp repair! do
+    case :persistent_term.get({FlakyRepo, :previous}, nil) do
+      nil -> :ok
+      previous -> Application.put_env(:phoenix_kit, :repo, previous)
+    end
+
+    :persistent_term.erase({FlakyRepo, :previous})
+    :persistent_term.erase({FlakyRepo, :mode})
+    :ok
+  end
+
+  defp stored_modules, do: Repo.get_by(Setting, key: "api_disabled_modules")
 
   defp page_assigns(view), do: :sys.get_state(view.pid).socket.assigns
 
@@ -125,6 +187,81 @@ defmodule PhoenixKitWeb.Live.Settings.ApiModulesTest do
     render_click(view, "set_module_api", %{"module" => "apikeytest", "state" => "on"})
     assert Config.disabled_modules() == []
     assert changed_settings(admin) == ["api_disabled_modules", "api_disabled_modules"]
+  end
+
+  test "each switch is labelled with its module's name", %{conn: conn} do
+    {:ok, view, _html} = live(conn, @path)
+
+    assert has_element?(view, ~s(#{@switch}[aria-label="API key test module"]))
+  end
+
+  test "a stale settings cache cannot undo another node's change", %{conn: conn} do
+    KeyTestSupport.start_cache_registry!()
+    start_supervised!({PhoenixKit.Cache, name: :settings})
+    {:ok, _} = Settings.update_setting("api_disabled_modules", "gone_module")
+    {:ok, view, _html} = live(conn, @path)
+
+    # Another node changes the list and this node's cache does not hear of it.
+    Repo.update_all(from(s in Setting, where: s.key == "api_disabled_modules"),
+      set: [value: "gone_module\nother_module"]
+    )
+
+    assert Config.disabled_modules() == ["gone_module"]
+
+    render_click(view, "set_module_api", %{"module" => "apikeytest", "state" => "off"})
+
+    assert stored_modules().value == "gone_module\nother_module\napikeytest"
+  end
+
+  describe "a switch that cannot be saved" do
+    test "a list that cannot be read: an error, and nothing is written", %{
+      conn: conn,
+      admin: admin
+    } do
+      {:ok, view, _html} = live(conn, @path)
+      break!(:read_fails)
+
+      html = render_click(view, "set_module_api", %{"module" => "apikeytest", "state" => "off"})
+
+      repair!()
+
+      assert html =~ "The switch could not be saved."
+      refute html =~ "The module&#39;s API setting was saved."
+      assert stored_modules() == nil
+      assert changed_settings(admin) == []
+    end
+
+    test "a write that fails on a first switch: an error, and no row", %{conn: conn, admin: admin} do
+      {:ok, view, _html} = live(conn, @path)
+      break!(:write_fails)
+
+      html = render_click(view, "set_module_api", %{"module" => "apikeytest", "state" => "off"})
+
+      repair!()
+
+      assert html =~ "The switch could not be saved."
+      refute html =~ "The module&#39;s API setting was saved."
+      assert stored_modules() == nil
+      assert changed_settings(admin) == []
+    end
+
+    test "a write that fails on an existing list: an error, and the list is as it was", %{
+      conn: conn,
+      admin: admin
+    } do
+      {:ok, _} = Settings.update_setting("api_disabled_modules", "gone_module")
+      {:ok, view, _html} = live(conn, @path)
+      break!(:write_fails)
+
+      html = render_click(view, "set_module_api", %{"module" => "apikeytest", "state" => "off"})
+
+      repair!()
+
+      assert html =~ "The switch could not be saved."
+      assert stored_modules().value == "gone_module"
+      assert "apikeytest.list_things" in tool_names()
+      assert changed_settings(admin) == []
+    end
   end
 
   describe "forged input" do

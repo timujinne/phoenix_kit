@@ -20286,8 +20286,8 @@ msgstr "Les portées ont été enregistrées."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Ces portées sont inactives car le propriétaire ne peut plus les utiliser. Elles restent sur la clé à l'enregistrement."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Ces portées sont inactives car le propriétaire ne peut plus les utiliser ou car l'API de leur module est désactivée. Elles restent sur la clé à l'enregistrement."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20601,11 +20601,6 @@ msgstr "Module désactivé"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "Le réglage de l'API du module a été enregistré."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API activée"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

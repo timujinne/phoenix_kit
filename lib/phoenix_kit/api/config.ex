@@ -29,6 +29,7 @@ defmodule PhoenixKit.API.Config do
   """
 
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.Queries
 
   @max_body_bytes 2_097_152
 
@@ -90,10 +91,30 @@ defmodule PhoenixKit.API.Config do
   its API on, so every install starts with all of them on.
 
   The tool registry fails closed on `:unreadable`, as with `fetch_disabled_tools/0`. This is
-  the one reader of the setting.
+  the reader for everything that only looks at the setting.
   """
   @spec fetch_disabled_modules() :: {:ok, [String.t()]} | :unreadable
   def fetch_disabled_modules, do: fetch_list("api_disabled_modules")
+
+  @doc """
+  The same list as `fetch_disabled_modules/0`, read from the database and never from the
+  settings cache, with the same `:unreadable` answer.
+
+  For the one read-modify-write of the list, the per-module switch on Settings -> API. The
+  settings cache is per node, so a node that has not heard of a change made elsewhere would
+  hand back a stale list, and writing that back would switch a module on again.
+  """
+  @spec fetch_disabled_modules_uncached() :: {:ok, [String.t()]} | :unreadable
+  def fetch_disabled_modules_uncached do
+    case Queries.get_setting_by_key("api_disabled_modules") do
+      nil -> {:ok, []}
+      %{value: value} -> {:ok, parse_list(value)}
+    end
+  rescue
+    _ -> :unreadable
+  catch
+    :exit, _ -> :unreadable
+  end
 
   @doc "Extra origins allowed to call the MCP endpoint (`api_mcp_allowed_origins`)."
   @spec mcp_allowed_origins() :: [String.t()]

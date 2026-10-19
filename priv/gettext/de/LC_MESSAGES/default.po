@@ -20286,8 +20286,8 @@ msgstr "Die Berechtigungsbereiche wurden gespeichert."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Diese Berechtigungsbereiche sind inaktiv, weil der Eigentümer sie nicht mehr nutzen darf. Sie bleiben beim Speichern am Schlüssel erhalten."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Diese Berechtigungsbereiche sind inaktiv, weil der Eigentümer sie nicht mehr nutzen darf oder die API ihres Moduls ausgeschaltet ist. Sie bleiben beim Speichern am Schlüssel erhalten."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20601,11 +20601,6 @@ msgstr "Modul deaktiviert"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "Die API-Einstellung des Moduls wurde gespeichert."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API an"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

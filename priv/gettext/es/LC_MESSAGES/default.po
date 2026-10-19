@@ -20295,8 +20295,8 @@ msgstr "Se guardaron los ámbitos."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Estos ámbitos están inactivos porque el propietario ya no puede usarlos. Se conservan en la clave al guardar."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Estos ámbitos están inactivos porque el propietario ya no puede usarlos o la API de su módulo está desactivada. Se conservan en la clave al guardar."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20610,11 +20610,6 @@ msgstr "Módulo deshabilitado"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "Se guardó el ajuste de la API del módulo."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API activada"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

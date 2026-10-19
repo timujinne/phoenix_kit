@@ -851,13 +851,18 @@ defmodule PhoenixKit.ModuleRegistry do
 
   A disabled module's tools cannot be called, so they are left out (`disabled_api_tool?/3`
   is the other side of that). So are the tools of a module whose key is in `hidden_keys`
-  (the install's `api_disabled_modules` setting: the module's API is switched off). An entry
-  that is not a valid `PhoenixKit.API.Tool`
-  (`PhoenixKit.API.Tool.validate/1`) is dropped with one warning per module, and so is a
-  tool in core's `system.` namespace (those skip the scope and permission checks and belong
-  to `PhoenixKit.API.CoreTools` alone). A name declared twice for one audience keeps the
-  first (registration order), again with one warning. A module whose `api_tools/0` raises
-  contributes nothing and is reported once.
+  (the install's `api_disabled_modules` setting: the module's API is switched off). An
+  entry that is not a valid `PhoenixKit.API.Tool` (`PhoenixKit.API.Tool.validate/1`) is
+  dropped with one warning per module, and so is a tool in core's `system.` namespace
+  (those skip the scope and permission checks and belong to `PhoenixKit.API.CoreTools`
+  alone). A name declared twice for one audience keeps the first (registration order),
+  again with one warning; the module whose tools are left out through `hidden_keys` is
+  taken out first, so switching it off can hand that name to the later module. A module
+  whose `api_tools/0` raises contributes nothing and is reported once.
+
+  This is not a gate: with the default `hidden_keys` it still returns the tools of a module
+  whose API is switched off. What is callable is decided by `PhoenixKit.API.Registry`, and
+  every request path must ask that.
 
   Every call asks every module again (`enabled?/0` and `api_tools/0` are not cached), so a
   caller that serves requests should call it once per request and keep the result.

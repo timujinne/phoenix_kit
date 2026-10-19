@@ -1,7 +1,8 @@
 defmodule PhoenixKitWeb.Live.ModulesApiBadgeTest do
   @moduledoc """
-  The Modules page marks a module that declares API tools with an "API on" or "API off"
-  badge, linking to the module's switch in Settings -> API.
+  The Modules page marks a module that declares API tools and has its API switched off with
+  an "API off" warning badge, linking to the module's switch in Settings -> API. A module
+  whose API is on, a module without tools and a disabled module get no badge.
   """
   use PhoenixKitWeb.ConnCase, async: false
 
@@ -28,8 +29,8 @@ defmodule PhoenixKitWeb.Live.ModulesApiBadgeTest do
         description: "A test module."
       }
 
-    def enabled?, do: true
-    def get_config, do: %{enabled: true}
+    def enabled?, do: :persistent_term.get({__MODULE__, :enabled}, true)
+    def get_config, do: %{enabled: enabled?()}
 
     def api_tools do
       [Tool.new!(name: "badge_with_tools.search", audience: :public, handler: {__MODULE__, :run})]
@@ -68,30 +69,49 @@ defmodule PhoenixKitWeb.Live.ModulesApiBadgeTest do
     %{conn: log_in_user(conn, owner)}
   end
 
-  test "a module with tools shows API on, one without shows nothing", %{conn: conn} do
-    {:ok, view, _html} = live(conn, @modules_path)
+  defp switch_off!,
+    do: {:ok, _} = Settings.update_setting("api_disabled_modules", "badge_with_tools")
 
-    assert has_element?(view, "#module-api-badge-badge_with_tools", "API on")
+  test "a module whose API is on, and one without tools, show no badge", %{conn: conn} do
+    {:ok, view, html} = live(conn, @modules_path)
+
+    refute has_element?(view, "#module-api-badge-badge_with_tools")
     refute has_element?(view, "#module-api-badge-badge_without_tools")
+    refute html =~ "API on"
   end
 
   test "the badge links to the API settings", %{conn: conn} do
+    switch_off!()
     {:ok, view, _html} = live(conn, @modules_path)
 
     href = view |> element("#module-api-badge-badge_with_tools") |> render() |> href_of()
     assert href == Routes.path("/admin/settings/api") <> "#api-modules-card"
   end
 
-  test "the badge follows the module's switch", %{conn: conn} do
-    {:ok, _} = Settings.update_setting("api_disabled_modules", "badge_with_tools")
+  test "a module whose API is off shows the warning badge", %{conn: conn} do
+    switch_off!()
 
-    {:ok, view, _html} = live(conn, @modules_path)
+    {:ok, view, html} = live(conn, @modules_path)
 
-    assert has_element?(view, "#module-api-badge-badge_with_tools", "API off")
-    refute has_element?(view, "#module-api-badge-badge_with_tools", "API on")
+    assert has_element?(view, "#module-api-badge-badge_with_tools.badge-warning", "API off")
+    refute html =~ "API on"
+    refute has_element?(view, "#module-api-badge-badge_without_tools")
   end
 
-  test "a person without the api permission sees the state but gets no link" do
+  test "a disabled module gets no badge even with its API off", %{conn: conn} do
+    switch_off!()
+    {:ok, view, _html} = live(conn, @modules_path)
+    assert has_element?(view, "#module-api-badge-badge_with_tools")
+
+    :persistent_term.put({WithTools, :enabled}, false)
+    on_exit(fn -> :persistent_term.erase({WithTools, :enabled}) end)
+
+    {:ok, view, _html} = live(conn, @modules_path <> "?tab=disabled")
+    refute has_element?(view, "#module-api-badge-badge_with_tools")
+  end
+
+  test "a person without the api permission sees the badge but gets no link" do
+    switch_off!()
     {admin, _token} = create_admin_user()
     role = Roles.get_role_by_name("Admin")
     {:ok, _} = Permissions.grant_permission(role.uuid, "badge_with_tools")
@@ -99,7 +119,7 @@ defmodule PhoenixKitWeb.Live.ModulesApiBadgeTest do
     {:ok, view, _html} =
       Phoenix.ConnTest.build_conn() |> log_in_user(admin) |> live(@modules_path)
 
-    assert has_element?(view, "span#module-api-badge-badge_with_tools", "API on")
+    assert has_element?(view, "span#module-api-badge-badge_with_tools", "API off")
     refute has_element?(view, "a#module-api-badge-badge_with_tools")
   end
 

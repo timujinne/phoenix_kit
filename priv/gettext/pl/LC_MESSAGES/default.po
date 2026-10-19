@@ -20349,8 +20349,8 @@ msgstr "Zakresy zostały zapisane."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:751
 #, elixir-autogen, elixir-format
-msgid "These scopes are inactive because the owner can no longer use them. They stay on the key when you save."
-msgstr "Te zakresy są nieaktywne, ponieważ właściciel nie może już ich używać. Przy zapisie pozostają przypisane do klucza."
+msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
+msgstr "Te zakresy są nieaktywne, ponieważ właściciel nie może już ich używać lub API ich modułu jest wyłączone. Przy zapisie pozostają przypisane do klucza."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:325
 #, elixir-autogen, elixir-format
@@ -20643,12 +20643,12 @@ msgstr "Przebudowujemy działanie głębokiego powiększania, więc ten przełą
 #: lib/phoenix_kit_web/live/settings/api.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Each module below offers tools to the API. Switch a module off and all its tools answer as if they did not exist, for every key. Modules are on until you switch them off."
-msgstr "Każdy moduł poniżej udostępnia API narzędzia. Po wyłączeniu modułu wszystkie jego narzędzia odpowiadają tak, jakby nie istniały, dla każdego klucza. Moduły są włączone, dopóki ich nie wyłączysz."
+msgstr "Każdy moduł poniżej udostępnia narzędzia dla API. Po wyłączeniu modułu wszystkie jego narzędzia odpowiadają tak, jakby nie istniały, dla każdego klucza. Moduły są włączone, dopóki ich nie wyłączysz."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "No installed module offers tools to the API."
-msgstr "Żaden zainstalowany moduł nie udostępnia API narzędzi."
+msgstr "Żaden zainstalowany moduł nie udostępnia narzędzi dla API."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:39
 #, elixir-autogen, elixir-format
@@ -20664,11 +20664,6 @@ msgstr "Moduł wyłączony"
 #, elixir-autogen, elixir-format
 msgid "The module's API setting was saved."
 msgstr "Ustawienie API modułu zostało zapisane."
-
-#: lib/phoenix_kit_web/live/modules.html.heex:196
-#, elixir-autogen, elixir-format
-msgid "API on"
-msgstr "API włączone"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:196
 #, elixir-autogen, elixir-format

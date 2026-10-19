@@ -75,6 +75,9 @@ defmodule PhoenixKit.API.RegistryDisabledModulesTest do
 
   defp names, do: Registry.all_tools() |> Enum.map(& &1.name) |> Enum.sort()
 
+  defp visible_names(audience),
+    do: audience |> Registry.visible_tools(:all) |> Enum.map(& &1.name)
+
   defp switch_off(keys) do
     {:ok, _} = Settings.update_setting("api_disabled_modules", Config.encode_list(keys))
   end
@@ -97,15 +100,8 @@ defmodule PhoenixKit.API.RegistryDisabledModulesTest do
     assert {:error, :not_found} = Registry.find("regmod_alpha.search", :public)
     assert {:ok, %Tool{}} = Registry.find("regmod_beta.list_things", :admin)
 
-    assert Registry.visible_tools(:admin, :all)
-           |> Enum.map(& &1.name)
-           |> Enum.member?("regmod_alpha.list_things") ==
-             false
-
-    assert Registry.visible_tools(:public, :all)
-           |> Enum.map(& &1.name)
-           |> Enum.member?("regmod_alpha.search") ==
-             false
+    refute "regmod_alpha.list_things" in visible_names(:admin)
+    refute "regmod_alpha.search" in visible_names(:public)
   end
 
   test "switching it back restores the tools" do

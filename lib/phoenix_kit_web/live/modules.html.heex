@@ -224,27 +224,21 @@
             </span>
             <span class="badge badge-outline">v{ext.version}</span>
             <span class="badge badge-info badge-outline">{gettext("External")}</span>
-            <%= if Map.has_key?(@api_modules, ext.key) do %>
+            <%= if ext.enabled and ext.key in @api_off_modules do %>
               <.link
                 :if={"api" in @accessible_modules}
                 id={"module-api-badge-#{ext.key}"}
                 navigate={PhoenixKit.Utils.Routes.path("/admin/settings/api") <> "#api-modules-card"}
-                class={[
-                  "badge",
-                  if(@api_modules[ext.key], do: "badge-success", else: "badge-warning")
-                ]}
+                class="badge badge-warning"
               >
-                {if @api_modules[ext.key], do: gettext("API on"), else: gettext("API off")}
+                {gettext("API off")}
               </.link>
               <span
                 :if={"api" not in @accessible_modules}
                 id={"module-api-badge-#{ext.key}"}
-                class={[
-                  "badge",
-                  if(@api_modules[ext.key], do: "badge-success", else: "badge-warning")
-                ]}
+                class="badge badge-warning"
               >
-                {if @api_modules[ext.key], do: gettext("API on"), else: gettext("API off")}
+                {gettext("API off")}
               </span>
             <% end %>
             <%= for req_mod <- ext.required_modules do %>

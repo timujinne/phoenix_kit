@@ -45,6 +45,20 @@ defmodule PhoenixKit.API.KeysEffectiveScopesTest do
       refute write_scope() in Keys.allowed_scopes_for(ctx.owner)
     end
 
+    test "a module switched off in api_disabled_modules stops granting its scopes, the key keeps them",
+         ctx do
+      both = Enum.sort([read_scope(), write_scope()])
+      {key, _} = create_key!(ctx.owner, ctx.owner_scope, %{scopes: both})
+
+      put_setting("api_disabled_modules", "apikeytest")
+
+      assert Keys.effective_scopes(key) == []
+      assert Enum.sort(Repo.get!(Key, key.uuid).scopes) == both
+
+      put_setting("api_disabled_modules", "")
+      assert Keys.effective_scopes(key) == both
+    end
+
     test "effective_scopes/1 follows the owner's permissions live" do
       {user, role, scope} = api_holder(["media", "media.manage"])
       {key, _} = create_key!(user, scope, %{scopes: [read_scope(), write_scope()]})
