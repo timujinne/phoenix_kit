@@ -229,7 +229,7 @@ defmodule PhoenixKit.API.Auth do
     Problem.send(
       conn,
       :token_in_url,
-      "A cart token must be sent in the request body, never in the URL.",
+      "A cart token or confirmation code must be sent in the request body, never in the URL. This API takes no API key.",
       %{}
     )
   end

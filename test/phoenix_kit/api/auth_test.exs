@@ -380,14 +380,20 @@ defmodule PhoenixKit.API.AuthTest do
       _ = token
     end
 
-    test "tells a public caller to send the cart token in the request body" do
-      for query <- ["?cart_token=abc", "?token=abc", "?x=pk_abcdef01_whatever"] do
+    test "tells a public caller to send a cart token or confirmation code in the request body" do
+      for query <- [
+            "?cart_token=abc",
+            "?confirm_token=abc",
+            "?token=abc",
+            "?api_key=abc",
+            "?x=pk_abcdef01_whatever"
+          ] do
         conn = :post |> api_conn("/x" <> query) |> public()
 
         assert conn.status == 400, query
 
         assert json(conn)["detail"] ==
-                 "A cart token must be sent in the request body, never in the URL.",
+                 "A cart token or confirmation code must be sent in the request body, never in the URL. This API takes no API key.",
                query
       end
     end

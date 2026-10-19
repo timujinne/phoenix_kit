@@ -1,7 +1,7 @@
 defmodule PhoenixKit.API.ControlFields do
   @moduledoc """
-  The fields the executor adds to the input of every write tool:
-  modules never declare them.
+  The fields the executor adds to the input of every write tool (`idempotency_key`
+  not to a tool declared with `replay: false`): modules never declare them.
 
     * `dry_run` (boolean) - run the handler without side effects and return the
       preview; never creates a code or an approval.

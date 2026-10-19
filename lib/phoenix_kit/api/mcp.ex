@@ -257,7 +257,7 @@ defmodule PhoenixKit.API.MCP do
         200,
         id,
         :method_not_found,
-        "Method not found: #{String.slice(method, 0, 80)}."
+        "Method not found: #{LogSafe.take_codepoints(method, 80)}."
       )
     )
   end
@@ -347,11 +347,14 @@ defmodule PhoenixKit.API.MCP do
 
   # A tool can answer `not_found` for its own subject (a missing record), and that stays a
   # tool result. The executor's `not_found` for the tool itself is told apart by asking the
-  # registry again, which is only done on this failure path.
+  # registry again, which is only done on this failure path. The repeated lookup is kept on
+  # purpose, for simplicity: the executor then needs no marker for "the tool itself", and the
+  # extra cost is bounded because the public rate limiter has charged the call before the
+  # first lookup (an over-limit caller never gets here).
   defp unknown_tool?(name, audience),
     do: Registry.find(Names.resolve(name, audience), audience) == {:error, :not_found}
 
-  defp unknown_tool_text(name), do: "Unknown tool: #{String.slice(name, 0, 80)}"
+  defp unknown_tool_text(name), do: "Unknown tool: #{LogSafe.take_codepoints(name, 80)}"
 
   defp outcome_headers({:ok, _result, headers}), do: headers
   defp outcome_headers({:error, _code, _detail, _context, headers}), do: headers

@@ -308,6 +308,28 @@ defmodule PhoenixKit.API.MCPToolsCallTest do
       assert String.length(message) < 120
     end
 
+    test "a name of one letter and many combining marks is clipped by code points", %{
+      token: token
+    } do
+      mark = <<0x0301::utf8>>
+      name = "a" <> String.duplicate(mark, 200_000)
+      conn = call(token, name)
+
+      assert %{"code" => -32_602, "message" => message} = error(conn)
+      assert message == "Unknown tool: a" <> String.duplicate(mark, 79)
+    end
+
+    test "an unknown method with many combining marks is clipped by code points", %{
+      token: token
+    } do
+      mark = <<0x0301::utf8>>
+      method = "a" <> String.duplicate(mark, 200_000)
+      conn = post_rpc(:admin, message(method), token: token)
+
+      assert %{"code" => -32_601, "message" => message} = error(conn)
+      assert message == "Method not found: a" <> String.duplicate(mark, 79) <> "."
+    end
+
     test "a handler that answers not_found stays an isError result", %{token: token} do
       :ok = ModuleRegistry.register(NotFoundTools)
       on_exit(fn -> ModuleRegistry.unregister(NotFoundTools) end)

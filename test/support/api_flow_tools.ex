@@ -152,6 +152,14 @@ defmodule PhoenixKit.Test.ApiFlowTools do
         :clear_cart,
         %{"cart_token" => %{"type" => "string"}},
         danger: :always
+      ),
+      public(
+        "flowkit.drop_cart",
+        @destructive,
+        :clear_cart,
+        %{"cart_token" => %{"type" => "string"}},
+        danger: :always,
+        replay: false
       )
     ]
   end
