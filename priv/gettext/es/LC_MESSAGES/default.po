@@ -21501,3 +21501,58 @@ msgstr "Una clave existente de una cuenta que ha tenido un GLM Coding Plan (una 
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "Vaya a [API Keys](https://z.ai/manage-apikey/apikey-list) y cree una clave en **Standard API Key**"
+
+#: lib/phoenix_kit/integrations/providers.ex:924
+#, elixir-autogen, elixir-format
+msgid "Z.ai GLM Coding Plan"
+msgstr "Z.ai GLM Coding Plan"
+
+#: lib/phoenix_kit/integrations/providers.ex:925
+#, elixir-autogen, elixir-format
+msgid "AI model access via a Z.ai GLM Coding Plan subscription"
+msgstr "Acceso a modelos de IA mediante una suscripción a Z.ai GLM Coding Plan"
+
+#: lib/phoenix_kit/integrations/providers.ex:943
+#, elixir-autogen, elixir-format
+msgid "From z.ai/manage-apikey/apikey-list, under Personal Coding Plan"
+msgstr "Desde z.ai/manage-apikey/apikey-list, en Personal Coding Plan"
+
+#: lib/phoenix_kit/integrations/providers.ex:950
+#, elixir-autogen, elixir-format
+msgid "Subscribe to the GLM Coding Plan"
+msgstr "Suscríbete al GLM Coding Plan"
+
+#: lib/phoenix_kit/integrations/providers.ex:954
+#, elixir-autogen, elixir-format
+msgid "Choose a plan on [GLM Coding Plan](https://z.ai/subscribe) and subscribe"
+msgstr "Elige un plan en [GLM Coding Plan](https://z.ai/subscribe) y suscríbete"
+
+#: lib/phoenix_kit/integrations/providers.ex:961
+#, elixir-autogen, elixir-format
+msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Personal Coding Plan**"
+msgstr "Ve a [API Keys](https://z.ai/manage-apikey/apikey-list) y crea una clave en **Personal Coding Plan**"
+
+#: lib/phoenix_kit/integrations/providers.ex:964
+#, elixir-autogen, elixir-format
+msgid "A Team Plan member gets the key from [Team Coding Plan → My Plan](https://z.ai/manage-apikey/coding-plan/team/my-plan)"
+msgstr "Un miembro de un Team Plan obtiene la clave en [Team Coding Plan → My Plan](https://z.ai/manage-apikey/coding-plan/team/my-plan)"
+
+#: lib/phoenix_kit/integrations/providers.ex:970
+#, elixir-autogen, elixir-format
+msgid "A Standard API Key does not use the plan: on this endpoint it is billed from the account balance. Use a Coding Plan key here."
+msgstr "Una Standard API Key no usa el plan: en este endpoint se cobra del saldo de la cuenta. Usa aquí una clave del Coding Plan."
+
+#: lib/phoenix_kit/integrations/providers.ex:975
+#, elixir-autogen, elixir-format
+msgid "How the plan is used"
+msgstr "Cómo se usa el plan"
+
+#: lib/phoenix_kit/integrations/providers.ex:977
+#, elixir-autogen, elixir-format
+msgid "Calls use the plan's quota (a 5-hour and a weekly limit), not per-token billing; when the quota runs out, calls fail until it resets"
+msgstr "Las llamadas consumen la cuota del plan (un límite de 5 horas y otro semanal), no se cobran por token; cuando la cuota se agota, las llamadas fallan hasta que se restablece"
+
+#: lib/phoenix_kit/integrations/providers.ex:980
+#, elixir-autogen, elixir-format
+msgid "The plan may answer with a different GLM model than the one asked for: Z.ai routes requests for older models to the plan's current ones"
+msgstr "El plan puede responder con un modelo GLM distinto del solicitado: Z.ai redirige las solicitudes de modelos antiguos a los modelos actuales del plan"

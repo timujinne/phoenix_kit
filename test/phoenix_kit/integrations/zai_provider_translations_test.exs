@@ -1,12 +1,13 @@
 defmodule PhoenixKit.Integrations.ZaiProviderTranslationsTest do
   @moduledoc """
-  Every string of the Z.ai provider definition is in the template (`.pot`)
-  and translated, not fuzzy, in each of the eight shipped locales, with the
-  markdown links and bold runs of the source intact and the brand names (Z.ai,
-  GLM) left as they are. Nothing checks the catalogues on its own and a missing
-  entry only shows as English in the browser, so this reads the `gettext/1`
-  calls of `zai/0` in `providers.ex` and looks each msgid up. `en` is the
-  source language and keeps empty msgstr values.
+  Every string of the two Z.ai provider definitions (`zai`, `zai_coding`) is
+  in the template (`.pot`) and translated, not fuzzy, in each of the eight
+  shipped locales, with the markdown links and bold runs of the source intact
+  and the brand names (Z.ai, GLM) left as they are. Nothing checks the
+  catalogues on its own and a missing entry only shows as English in the
+  browser, so this reads the `gettext/1` calls of `zai/0` and `zai_coding/0`
+  in `providers.ex` and looks each msgid up. `en` is the source language and
+  keeps empty msgstr values.
   """
   use ExUnit.Case, async: true
 
@@ -14,12 +15,15 @@ defmodule PhoenixKit.Integrations.ZaiProviderTranslationsTest do
   @root Path.expand("../../..", __DIR__)
   @source "lib/phoenix_kit/integrations/providers.ex"
 
-  # The literal `gettext("...")` msgids between `defp zai do` and the
+  # Each provider and the definition that follows it in `providers.ex`.
+  @providers [{"zai", "zai_coding"}, {"zai_coding", "elevenlabs"}]
+
+  # The literal `gettext("...")` msgids between `defp <provider> do` and the
   # next provider.
-  defp provider_msgids do
+  defp provider_msgids({provider, next}) do
     code = File.read!(Path.join(@root, @source))
-    [_, rest] = String.split(code, "defp zai do", parts: 2)
-    [definition, _] = String.split(rest, "defp elevenlabs do", parts: 2)
+    [_, rest] = String.split(code, "defp #{provider} do", parts: 2)
+    [definition, _] = String.split(rest, "defp #{next} do", parts: 2)
 
     ~r/(?<![a-z_])gettext\(\s*"((?:[^"\\]|\\.)*)"/s
     |> Regex.scan(definition)
@@ -72,8 +76,10 @@ defmodule PhoenixKit.Integrations.ZaiProviderTranslationsTest do
     end
   end
 
-  test "the provider's strings are exactly these" do
-    assert provider_msgids() == [
+  defp provider_msgids, do: @providers |> Enum.flat_map(&provider_msgids/1) |> Enum.uniq()
+
+  test "the zai provider's strings are exactly these" do
+    assert provider_msgids({"zai", "zai_coding"}) == [
              "Z.ai",
              "AI model access via Z.ai (GLM models)",
              "API Key",
@@ -87,6 +93,26 @@ defmodule PhoenixKit.Integrations.ZaiProviderTranslationsTest do
              "Create an API key",
              "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**",
              "Copy the key and paste it into the form above"
+           ]
+  end
+
+  test "the zai_coding provider's strings are exactly these" do
+    assert provider_msgids({"zai_coding", "elevenlabs"}) == [
+             "Z.ai GLM Coding Plan",
+             "AI model access via a Z.ai GLM Coding Plan subscription",
+             "API Key",
+             "From z.ai/manage-apikey/apikey-list, under Personal Coding Plan",
+             "Subscribe to the GLM Coding Plan",
+             "Go to [z.ai/model-api](https://z.ai/model-api) and sign up or log in",
+             "Choose a plan on [GLM Coding Plan](https://z.ai/subscribe) and subscribe",
+             "Create an API key",
+             "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Personal Coding Plan**",
+             "A Team Plan member gets the key from [Team Coding Plan → My Plan](https://z.ai/manage-apikey/coding-plan/team/my-plan)",
+             "Copy the key and paste it into the form above",
+             "A Standard API Key does not use the plan: on this endpoint it is billed from the account balance. Use a Coding Plan key here.",
+             "How the plan is used",
+             "Calls use the plan's quota (a 5-hour and a weekly limit), not per-token billing; when the quota runs out, calls fail until it resets",
+             "The plan may answer with a different GLM model than the one asked for: Z.ai routes requests for older models to the plan's current ones"
            ]
   end
 

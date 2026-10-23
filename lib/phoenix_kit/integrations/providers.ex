@@ -290,6 +290,7 @@ defmodule PhoenixKit.Integrations.Providers do
       deepseek(),
       xai(),
       zai(),
+      zai_coding(),
       elevenlabs(),
       amazon_bedrock(),
       aws_ses(),
@@ -822,8 +823,9 @@ defmodule PhoenixKit.Integrations.Providers do
   end
 
   # Z.ai's general API is OpenAI-compatible: `POST <base_url>/chat/completions`
-  # with `Authorization: Bearer <key>`. The GLM Coding Plan endpoint
-  # (`/api/coding/paas/v4`) is not used.
+  # with `Authorization: Bearer <key>`. It bills the account balance. The GLM
+  # Coding Plan endpoint (`/api/coding/paas/v4`) is a separate provider,
+  # `zai_coding` below.
   #
   # `GET /models` is not in Z.ai's published API reference; it is expected to
   # answer an OpenAI-style model list, as on other OpenAI-compatible APIs. This
@@ -887,6 +889,97 @@ defmodule PhoenixKit.Integrations.Providers do
                "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
              ), nil},
             {gettext("Copy the key and paste it into the form above"), nil}
+          ]
+        }
+      ]
+    }
+  end
+
+  # Z.ai's GLM Coding Plan: a subscription with its own OpenAI-compatible
+  # endpoint, `POST <base_url>/chat/completions` with `Authorization: Bearer
+  # <key>` as on the general API (`zai` above). Calls use the plan's quota (a
+  # 5-hour and a weekly limit), not per-token billing. Z.ai's docs:
+  #
+  #   * the endpoint, https://docs.z.ai/devpack/tool/others ("Coding Endpoint":
+  #     OpenAI Chat Completions → `https://api.z.ai/api/coding/paas/v4`);
+  #   * the keys, https://docs.z.ai/devpack/notice/api-key-management — since
+  #     16 October 2026 a Coding Plan key is created under API Keys → Personal
+  #     Coding Plan (a Team Plan member's under Team Coding Plan → My Plan),
+  #     and the key type decides the billing: a Standard API Key on this
+  #     endpoint is billed from the account balance, not the plan;
+  #   * the models, https://docs.z.ai/devpack/overview ("Supported Models") —
+  #     the plan routes requests for older GLM models to its current ones, so
+  #     the answer's `model` may differ from the one asked for;
+  #   * the terms, https://docs.z.ai/devpack/faq ("Which tools are
+  #     supported?") — Z.ai limits the plan to the coding tools it lists.
+  #
+  # `GET /models` on the coding path is not in Z.ai's published docs either;
+  # it is expected to answer an OpenAI-style model list, as on the general
+  # API, and must be confirmed with a real key (see `zai` above for what a 401
+  # or a 400 with code 1222 does and does not prove).
+  defp zai_coding do
+    %{
+      key: "zai_coding",
+      scopes: [:system, :personal],
+      name: gettext("Z.ai GLM Coding Plan"),
+      description: gettext("AI model access via a Z.ai GLM Coding Plan subscription"),
+      icon: "hero-sparkles",
+      auth_type: :api_key,
+      oauth_config: nil,
+      base_url: "https://api.z.ai/api/coding/paas/v4",
+      validation: %{
+        url: "https://api.z.ai/api/coding/paas/v4/models",
+        method: :get,
+        auth_header: "Authorization",
+        auth_prefix: "Bearer "
+      },
+      setup_fields: [
+        %{
+          key: "api_key",
+          label: gettext("API Key"),
+          type: :password,
+          required: true,
+          placeholder: "xxxxxxxx.xxxxxxxx",
+          help: gettext("From z.ai/manage-apikey/apikey-list, under Personal Coding Plan"),
+          options: nil
+        }
+      ],
+      capabilities: [:ai_completions],
+      instructions: [
+        %{
+          title: gettext("Subscribe to the GLM Coding Plan"),
+          steps: [
+            {gettext("Go to [z.ai/model-api](https://z.ai/model-api) and sign up or log in"),
+             nil},
+            {gettext("Choose a plan on [GLM Coding Plan](https://z.ai/subscribe) and subscribe"),
+             nil}
+          ]
+        },
+        %{
+          title: gettext("Create an API key"),
+          steps: [
+            {gettext(
+               "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Personal Coding Plan**"
+             ), nil},
+            {gettext(
+               "A Team Plan member gets the key from [Team Coding Plan → My Plan](https://z.ai/manage-apikey/coding-plan/team/my-plan)"
+             ), nil},
+            {gettext("Copy the key and paste it into the form above"), nil}
+          ],
+          note:
+            gettext(
+              "A Standard API Key does not use the plan: on this endpoint it is billed from the account balance. Use a Coding Plan key here."
+            )
+        },
+        %{
+          title: gettext("How the plan is used"),
+          steps: [
+            {gettext(
+               "Calls use the plan's quota (a 5-hour and a weekly limit), not per-token billing; when the quota runs out, calls fail until it resets"
+             ), nil},
+            {gettext(
+               "The plan may answer with a different GLM model than the one asked for: Z.ai routes requests for older models to the plan's current ones"
+             ), nil}
           ]
         }
       ]
