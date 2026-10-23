@@ -21443,6 +21443,7 @@ msgstr "Наявний ключ облікового запису, який ма
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "Перейдіть до [API Keys](https://z.ai/manage-apikey/apikey-list) і створіть ключ у розділі **Standard API Key**"
+
 #: lib/phoenix_kit_web/live/settings/api.html.heex:598
 #, elixir-autogen, elixir-format
 msgid "Lifetime of a confirmation in a signed-in session, in seconds (60 to 86400)"

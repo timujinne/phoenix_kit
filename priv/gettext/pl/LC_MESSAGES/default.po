@@ -21449,6 +21449,7 @@ msgstr "Istniejący klucz konta, które miało GLM Coding Plan (klucz Compatible
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "Przejdź do [API Keys](https://z.ai/manage-apikey/apikey-list) i utwórz klucz w sekcji **Standard API Key**"
+
 #: lib/phoenix_kit_web/live/settings/api.html.heex:598
 #, elixir-autogen, elixir-format
 msgid "Lifetime of a confirmation in a signed-in session, in seconds (60 to 86400)"
