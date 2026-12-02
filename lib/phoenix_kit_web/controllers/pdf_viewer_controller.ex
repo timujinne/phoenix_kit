@@ -3,7 +3,9 @@ defmodule PhoenixKitWeb.PdfViewerController do
   Serves `phoenix_kit_catalogue`'s vendored PDF.js viewer assets through
   the router.
 
-  The catalogue PDF detail page embeds the viewer from `/_pdfjs/...`.
+  The catalogue PDF detail page embeds the viewer from `/_pdfjs/...`, and
+  so do the media viewer and the preview card for every inline PDF when it
+  is installed (`PhoenixKitWeb.PdfViewer`).
   Normally those bytes are served by a `Plug.Static` mount that
   `mix phoenix_kit.install` / `mix phoenix_kit.update` add to the host
   endpoint. That mount is fragile — a host that bumps the deps without
@@ -94,6 +96,18 @@ defmodule PhoenixKitWeb.PdfViewerController do
   end
 
   def serve(conn, _params), do: send_resp(conn, 404, "Not found")
+
+  @doc """
+  Whether the vendored viewer can be served: the catalogue app is loaded
+  and its `web/viewer.html` is a regular file.
+  """
+  @spec viewer_installed?() :: boolean()
+  def viewer_installed? do
+    case app_root() do
+      base when is_binary(base) -> File.regular?(Path.join(base, "web/viewer.html"))
+      _ -> false
+    end
+  end
 
   # Resolve the request path under the catalogue app's vendored dir,
   # refusing anything that escapes it.
