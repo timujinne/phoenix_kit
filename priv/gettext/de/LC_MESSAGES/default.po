@@ -29016,6 +29016,11 @@ msgstr "Eigener Wortlaut in: %{languages}. Die anderen verwenden den Standard."
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr "Reiner Text. Die Schaltfläche „Öffnen“ unter der Nachricht bleibt, wie sie ist."
 
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:716
+#, elixir-autogen, elixir-format
+msgid "Plain text. Values are shown as written."
+msgstr "Reiner Text. Werte werden so angezeigt, wie sie sind."
+
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:666
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
@@ -29050,6 +29055,11 @@ msgstr "Der aktuelle Standard"
 #, elixir-autogen, elixir-format
 msgid "The wording of notification emails and Telegram messages, in each language"
 msgstr "Der Wortlaut von Benachrichtigungs-E-Mails und Telegram-Nachrichten, in jeder Sprache"
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:86
+#, elixir-autogen, elixir-format
+msgid "The wording of notification messages, in each language"
+msgstr "Der Wortlaut von Benachrichtigungen, in jeder Sprache"
 
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:294
 #, elixir-autogen, elixir-format
