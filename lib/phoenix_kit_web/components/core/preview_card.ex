@@ -169,13 +169,15 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
             />
           </div>
           <div :for={file <- @files} class="carousel-item w-full justify-center items-center">
-            <%!-- Inline PDF only from `sm` up: iOS Safari renders iframe
-                 PDFs as a broken single page AND the iframe swallows the
+            <%!-- Inline PDF only from `sm` up: the iframe swallows the
                  swipe gesture, stranding the carousel. Small screens get
-                 the file tile; the strip and Open still work. --%>
+                 the file tile; the strip and Open still work. The frame
+                 loads the PDF.js viewer when it is installed
+                 (PhoenixKitWeb.PdfViewer): Safari on an iPad shows only a
+                 picture of page one of a PDF in a frame. --%>
             <iframe
               :if={file.pdf?}
-              src={URLSigner.signed_url(file.uuid, "original")}
+              src={PhoenixKitWeb.PdfViewer.frame_src(URLSigner.signed_url(file.uuid, "original"))}
               title={file.name}
               class="w-full h-[50vh] hidden sm:block"
             ></iframe>
