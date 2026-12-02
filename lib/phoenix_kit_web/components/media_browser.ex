@@ -44,6 +44,18 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         PhoenixKitWeb.Components.MediaBrowser.handle_parent_info(msg, socket)
       end
 
+  ## Pasting files
+
+  Files on the clipboard — a screenshot, a picture copied from a page, files
+  copied in the file manager — upload with Ctrl+V into the folder being
+  shown, as a drop there does. The listing carries `data-pk-paste-upload`
+  wherever it takes a drop (not under `readonly`, not without a bucket); the
+  listener is `phoenix_kit.js`'s "PASTE TO UPLOAD", which also serves every
+  `phx-drop-target`. While a dialog or the viewer is open only a browser
+  inside it takes the paste, so a picker in a modal gets it and the page
+  behind does not. A paste into a text field that has text, or into an
+  editor, stays there.
+
   ## Usage (uncontrolled)
 
       <.live_component
@@ -3291,7 +3303,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     uuids =
       param_uuids(params, []) ++
         if(event in @selection_events,
-          do: Enum.to_list(socket.assigns.selected_files),
+          do: cast_uuids(socket.assigns.selected_files),
           else: []
         )
 
@@ -4525,7 +4537,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # (see `details_path`) for the full /admin/media/:uuid page.
   def handle_event("click_file", %{"file-uuid" => file_uuid}, socket) do
     if socket.assigns.select_mode do
-      {:noreply, do_toggle_file(socket, file_uuid)}
+      # The id joins the selection, which later queries read: cast it here as
+      # `toggle_select` does.
+      with_cast_uuid(socket, "click_file", "file", file_uuid, &do_toggle_file(socket, &1))
     else
       # `locate_file/2` also finds files inside expanded stacks, and hands
       # back the list prev/next should step through. A miss (stale click
@@ -5043,7 +5057,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     # every selected file that wasn't on the visible page.
     scope = scope_folder_id(socket)
     repo = PhoenixKit.Config.get_repo()
-    uuids = MapSet.to_list(socket.assigns.selected_files)
+    uuids = cast_uuids(socket.assigns.selected_files)
 
     listed = from(f in Storage.File, where: f.uuid in ^uuids) |> repo.all() |> shown_only(socket)
     seen = appearances(socket, listed)
@@ -7925,21 +7939,27 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
+  # The well-formed uuids of a list or set, in canonical form. A selection is
+  # client state, so nothing of it goes into a query uncast: a malformed entry
+  # raises `Ecto.Query.CastError` there.
+  defp cast_uuids(uuids) do
+    Enum.flat_map(uuids, fn
+      value when is_binary(value) ->
+        case Ecto.UUID.cast(value) do
+          {:ok, uuid} -> [uuid]
+          :error -> []
+        end
+
+      _other ->
+        []
+    end)
+  end
+
   defp load_by_uuid(uuids, schema) do
     # Belt and braces for the cast at the ingestion points: only well-formed
     # uuids go into the query, a stale or forged entry simply matches nothing
     # (the callers count it as missing).
-    valid =
-      Enum.flat_map(uuids, fn
-        value when is_binary(value) ->
-          case Ecto.UUID.cast(value) do
-            {:ok, uuid} -> [uuid]
-            :error -> []
-          end
-
-        _other ->
-          []
-      end)
+    valid = cast_uuids(uuids)
 
     if valid == [],
       do: [],

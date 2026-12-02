@@ -2456,6 +2456,127 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   document.addEventListener("submit", function(e) { hideRevealedPasswords(e.target); }, true);
 
   // ---------------------------------------------------------------------------
+  // PASTE TO UPLOAD
+  //
+  // Files on the clipboard (a screenshot, a picture copied from a page, files
+  // copied in the file manager) are uploaded by Ctrl+V wherever they could be
+  // dropped: LiveView takes a drop on `phx-drop-target` and knows nothing of
+  // paste, so without this a paste did nothing at all.
+  //
+  // A zone is a `phx-drop-target` (its value is the id of the upload's file
+  // input) or an element marked `data-pk-paste-upload` (the media browser's
+  // listing, whose input is the nearest `[data-phx-upload-ref]` walking
+  // outward, as for a drop there). The files go into that input the way a drop
+  // puts them, so the same upload, the same limits and the same errors follow.
+  //
+  // Which zone, when the page has several:
+  //   * one that is hidden takes nothing;
+  //   * while a dialog or the media viewer is open, only a zone inside it — a
+  //     paste never uploads into the page behind a modal;
+  //   * zones of one input count once; if more than one input is left, the
+  //     zone under the pointer, else the one last clicked in, else nothing:
+  //     a guess between two fields would put the file in the wrong one.
+  //
+  // A paste into an editor is the editor's (`contenteditable`: Leaf takes
+  // pictures itself). A paste into a text field is the field's whenever the
+  // clipboard has text; files alone could do nothing there, so they upload.
+  // ---------------------------------------------------------------------------
+  const PASTE_ZONES = "[phx-drop-target], [data-pk-paste-upload]";
+  const PASTE_OVERLAYS = "dialog[open], .modal.modal-open";
+  const PASTE_NOT_TEXT = ["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"];
+
+  function pasteShown(el) {
+    return typeof el.getClientRects !== "function" || el.getClientRects().length > 0;
+  }
+
+  // Whether the paste belongs to the element it was made in.
+  function pasteIsTheFields(target, types) {
+    if (!target || !target.tagName) return false;
+    if (target.isContentEditable) return true;
+    const tag = target.tagName.toLowerCase();
+    let textField = tag === "textarea";
+    if (tag === "input") {
+      const type = ((target.getAttribute && target.getAttribute("type")) || "text").toLowerCase();
+      textField = PASTE_NOT_TEXT.indexOf(type) === -1;
+    }
+    return textField && Array.from(types || []).indexOf("text/plain") !== -1;
+  }
+
+  function pasteZoneInput(zone, doc) {
+    const ref = zone.getAttribute("phx-drop-target");
+    if (ref) return doc.getElementById(ref);
+    for (let scope = zone; scope; scope = scope.parentElement) {
+      const input = scope.querySelector("[data-phx-upload-ref]");
+      if (input) return input;
+    }
+    return null;
+  }
+
+  // The file input a paste goes to, or null. `clicked` is the element of the
+  // last pointerdown.
+  function pasteUploadInput(doc, clicked) {
+    const overlays = Array.from(doc.querySelectorAll(PASTE_OVERLAYS)).filter(pasteShown);
+    const found = [];
+    Array.from(doc.querySelectorAll(PASTE_ZONES)).forEach(function(zone) {
+      if (!pasteShown(zone)) return;
+      if (!overlays.every(function(overlay) { return overlay.contains(zone); })) return;
+      const input = pasteZoneInput(zone, doc);
+      if (!input || input.disabled || input.type !== "file") return;
+      found.push({ zone: zone, input: input });
+    });
+    if (found.length === 0) return null;
+    if (found.every(function(one) { return one.input === found[0].input; })) return found[0].input;
+    const pointed =
+      found.find(function(one) { return one.zone.matches(":hover"); }) ||
+      found.find(function(one) { return !!clicked && one.zone.contains(clicked); });
+    return pointed ? pointed.input : null;
+  }
+
+  // A bitmap on the clipboard is always "image.png": every screenshot would
+  // carry the one name. It gets the time it was pasted at instead.
+  function pastedFileName(name, date, index) {
+    if (name !== "image.png") return name;
+    const two = function(n) { return (n < 10 ? "0" : "") + n; };
+    const stamp =
+      date.getFullYear() + "-" + two(date.getMonth() + 1) + "-" + two(date.getDate()) + "-" +
+      two(date.getHours()) + two(date.getMinutes()) + two(date.getSeconds());
+    return "pasted-" + stamp + (index > 0 ? "-" + (index + 1) : "") + ".png";
+  }
+
+  function pastedFiles(clipboard, date) {
+    return Array.from((clipboard && clipboard.files) || []).map(function(file, index) {
+      const name = pastedFileName(file.name, date, index);
+      if (name === file.name || typeof File !== "function") return file;
+      return new File([file], name, { type: file.type, lastModified: file.lastModified });
+    });
+  }
+
+  let pasteClicked = null;
+
+  function onPasteUpload(e) {
+    if (e.defaultPrevented || !e.clipboardData) return;
+    let files = pastedFiles(e.clipboardData, new Date());
+    if (files.length === 0 || pasteIsTheFields(e.target, e.clipboardData.types)) return;
+    const input = pasteUploadInput(document, pasteClicked);
+    if (!input) return;
+    e.preventDefault();
+    if (!input.multiple) files = files.slice(0, 1);
+    const transfer = new DataTransfer();
+    files.forEach(function(file) { transfer.items.add(file); });
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.pasteIsTheFields = pasteIsTheFields;
+    module.exports.pasteUploadInput = pasteUploadInput;
+    module.exports.pastedFileName = pastedFileName;
+  }
+
+  document.addEventListener("pointerdown", function(e) { pasteClicked = e.target; }, true);
+  document.addEventListener("paste", onPasteUpload);
+
+  // ---------------------------------------------------------------------------
   // DECLARATIVE HANDLERS
   // ---------------------------------------------------------------------------
   //
@@ -3549,6 +3670,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // event from ANY field of THIS dialog — in a submittable form, a
   // `phx-change`-only one, or none — except a search field. Not a nested
   // dialog's fields: that dialog guards itself.
+  // Whether an input event is the person's doing: the browser's own, or the
+  // one a search picker sends for the value a click on its list just chose.
+  function byPerson(e) {
+    return e._pkPickerSynthetic === true ? true : e.isTrusted;
+  }
+
   function askInput(dialog, target, trusted) {
     if (!dialog || !target || typeof target.closest !== "function") return false;
     // A script's event is not the person's — except the one `<.date_input>`
@@ -3948,6 +4075,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.discardAttempt = discardAttempt;
     module.exports.holdsUnsaved = holdsUnsaved;
     module.exports.pushDialogClose = pushDialogClose;
+    module.exports.byPerson = byPerson;
   }
 
   // Something inside `el` is about to take this Escape for itself. An open
@@ -3966,8 +4094,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // element is not about to close anything.
   function escapeBoundIn(el, target) {
     // LiveView dispatches a field's own key binding before window bindings.
+    // One with no `phx-key` hears every key, Escape included. One bound to
+    // another key says nothing about this Escape: an open list may still
+    // take it, so the window bindings are looked at as well.
     if (target && target.getAttribute && target.getAttribute("phx-keydown")) {
-      return (target.getAttribute("phx-key") || "").toLowerCase() === "escape";
+      const key = target.getAttribute("phx-key");
+      if (!key || key.toLowerCase() === "escape") return true;
     }
     const bound = el.querySelectorAll('[phx-window-keydown][phx-key="escape" i]');
     return Array.prototype.some.call(bound, function(b) {
@@ -4316,7 +4448,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // to itself (`<.date_input>` stops those of its visible text).
       self._onTouch = function(e) {
         if (self.el.dataset.closeGuard === "ask") {
-          if (askInput(self.el, e.target, e.isTrusted)) self.el._pkTouched = true;
+          if (askInput(self.el, e.target, byPerson(e))) self.el._pkTouched = true;
           return;
         }
         if (e.isTrusted === false) return;
