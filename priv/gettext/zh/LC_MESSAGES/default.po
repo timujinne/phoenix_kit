@@ -29036,6 +29036,11 @@ msgstr "自定义措辞：%{languages}。其他语言使用默认内容。"
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr "纯文本。消息下方的“打开”按钮保持不变。"
 
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:716
+#, elixir-autogen, elixir-format
+msgid "Plain text. Values are shown as written."
+msgstr "纯文本。值按原样显示。"
+
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:666
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
@@ -29070,6 +29075,11 @@ msgstr "当前默认内容"
 #, elixir-autogen, elixir-format
 msgid "The wording of notification emails and Telegram messages, in each language"
 msgstr "通知邮件和 Telegram 消息的措辞（各语言）"
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:86
+#, elixir-autogen, elixir-format
+msgid "The wording of notification messages, in each language"
+msgstr "通知消息的措辞（各语言）"
 
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:294
 #, elixir-autogen, elixir-format
