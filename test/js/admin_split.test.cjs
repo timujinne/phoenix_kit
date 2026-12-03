@@ -260,7 +260,7 @@ test("a size budget keeps the public file public", () => {
   // -> 424 (the viewer resize, ~3.0 KB with its notes: the size helper the hook
   // shares with the media viewer's instant stand-in, PkResizable's opt-ins
   // (minimum viewport, `!important`, a portrait box hung from its top with its
-  // own kept size, the click after a drag) and its resize events. 426 741 B, so
+  // own kept size, the click after a drag) and its resize events. 426 656 B, so
   // 424 KiB = 434 176 B leaves ~7.3 KB).
   // -> 424 (the page-size selector's Auto fitting a grid or a table's rows and
   // measuring again only when what stands above the rows, or their width,
