@@ -262,6 +262,10 @@ test("a size budget keeps the public file public", () => {
   // (minimum viewport, `!important`, width only in portrait, the click after a
   // drag) and its resize events. 426 656 B, so 424 KiB = 434 176 B leaves
   // ~7.3 KB).
+  // -> 424 (the page-size selector's Auto fitting a grid or a table's rows and
+  // measuring again only when what stands above the rows, or their width,
+  // changes, ~4.2 KB with its notes: `pagination_bar` renders wherever a list
+  // does. 430 854 B, so 424 KiB = 434 176 B leaves ~3.3 KB).
   assert.ok(publicBytes < 424 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });

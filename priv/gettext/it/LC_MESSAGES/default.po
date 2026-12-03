@@ -29776,3 +29776,18 @@ msgstr "Mostra tutte le cartelle (%{count})"
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
 msgstr "Ancora nessuna cartella"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "file"
+msgstr[1] "file"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "file"
+msgstr[1] "file"
