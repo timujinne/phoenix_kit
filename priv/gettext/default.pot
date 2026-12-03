@@ -29761,6 +29761,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:41
 #, elixir-autogen, elixir-format
 msgid "Show all folders (%{count})"
+msgstr ""
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
 #, elixir-autogen, elixir-format
