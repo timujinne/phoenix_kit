@@ -259,9 +259,19 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
   def error_message(:too_large), do: gettext("The recording is too long.")
   def error_message(:failed), do: gettext("The recording could not be sent. Please try again.")
 
+  # A page may render the component directly (`<.live_component module={AudioRecorder}>`)
+  # and then gets none of `audio_recorder/1`'s defaults: the finish button's assigns
+  # start at those defaults here, so such a page keeps rendering without passing them.
   @impl true
   def mount(socket) do
-    {:ok, assign(socket, error: nil, client_duration: nil)}
+    {:ok,
+     assign(socket,
+       error: nil,
+       client_duration: nil,
+       send_label: nil,
+       send_icon: "hero-paper-airplane",
+       sending_label: nil
+     )}
   end
 
   @impl true
